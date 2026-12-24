@@ -1,103 +1,148 @@
 # IntelliAssist AI
 
-**An AI-Powered Software Development Assistant Using Spring AI and Ollama**
+**An AI-Powered Software Development Assistant Built with Spring AI and Ollama**
 
-IntelliAssist AI is a simple, beginner-friendly Java Spring Boot REST API application that helps software developers understand code, analyze bugs, generate code snippets, review code quality, and answer programming questions using a locally hosted Ollama language model.
+IntelliAssist AI is a Spring Boot REST API application that provides AI-powered assistance for software development tasks. It enables developers to ask programming questions, understand source code, identify and analyze bugs, generate code snippets, and review code quality.
 
-Submitted and generated code is **never executed**; all responses are produced purely through static prompt-based AI analysis.
+The application integrates **Spring AI** with a locally hosted **Ollama** language model to process user requests and generate context-aware responses through RESTful API endpoints.
 
----
+## Features
+
+- **AI Developer Chat:** Answer programming and software development questions.
+- **Code Explanation:** Explain source code in a clear and understandable way.
+- **Bug Analysis:** Analyze source code and error messages to identify potential issues and suggest fixes.
+- **Code Generation:** Generate code snippets based on natural-language descriptions.
+- **Code Review:** Evaluate code for readability, structure, potential errors, and improvements.
+- **Input Validation:** Validate incoming requests using Jakarta Bean Validation.
+- **Centralized Exception Handling:** Return consistent error responses for validation failures, malformed requests, unsupported methods, missing endpoints, and AI service connectivity issues.
 
 ## Technologies Used
 
-- **Java 17**
-- **Spring Boot 3.5.15**
-- **Spring AI 1.1.8** (managed via the official `spring-ai-bom`)
-- **Ollama** (`spring-ai-starter-model-ollama`) with default model `qwen2.5:3b`
-- **Maven & Maven Wrapper** (`mvnw`, `mvnw.cmd`)
-- **Spring Web** (REST APIs)
-- **Jakarta Validation** (request payload validation)
-- **JUnit 5 & Mockito** (unit and slice tests)
-- **SLF4J / Logback** (basic application logging)
-- **Postman** (manual API testing)
-
----
+| Technology | Version / Purpose |
+|---|---|
+| Java | 17 |
+| Spring Boot | 3.5.15 |
+| Spring AI | 1.1.8 |
+| Ollama | Local LLM runtime |
+| Qwen | qwen2.5:3b |
+| Maven | Maven Wrapper 3.9.16 |
+| Spring Web | REST API development |
+| Jakarta Validation | Request validation |
+| JUnit 5 | Testing |
+| Mockito | Mock-based testing |
+| SLF4J / Logback | Application logging |
+| Postman | API testing |
 
 ## Architecture
 
-The project follows a clean, layered architecture:
+The application follows a layered architecture that separates HTTP request handling, business logic, data transfer objects, configuration, and exception handling.
+
+### Project Structure
 
 ```text
-src/main/java/com/intelliassist/ai/
-├── IntelliAssistAiApplication.java
-├── config/
-│   └── AiClientConfig.java
-├── controller/
-│   └── AiAssistantController.java
-├── dto/
-│   ├── AiResponse.java
-│   ├── ChatRequest.java
-│   ├── CodeRequest.java
-│   ├── DebugRequest.java
-│   ├── ErrorResponse.java
-│   └── GenerateRequest.java
-├── exception/
-│   ├── AiServiceException.java
-│   └── GlobalExceptionHandler.java
-└── service/
-    └── AiAssistantService.java
+src/
+└── main/
+    ├── java/
+    │   └── com/
+    │       └── intelliassist/
+    │           └── ai/
+    │               ├── IntelliAssistAiApplication.java
+    │               ├── config/
+    │               │   └── AiClientConfig.java
+    │               ├── controller/
+    │               │   └── AiAssistantController.java
+    │               ├── dto/
+    │               │   ├── AiResponse.java
+    │               │   ├── ChatRequest.java
+    │               │   ├── CodeRequest.java
+    │               │   ├── DebugRequest.java
+    │               │   ├── ErrorResponse.java
+    │               │   └── GenerateRequest.java
+    │               ├── exception/
+    │               │   ├── AiServiceException.java
+    │               │   └── GlobalExceptionHandler.java
+    │               └── service/
+    │                   └── AiAssistantService.java
+    └── resources/
+        └── application.properties
 ```
 
 ### Layer Responsibilities
 
-1. **Controller (`controller`)**: Exposes the five REST endpoints under `/api/ai`, validates incoming JSON bodies using `@Valid`, logs incoming requests, and returns HTTP responses.
-2. **Service (`service`)**: Uses Spring AI's `ChatClient` to send task-specific system and user prompts to Ollama and returns a consistent `AiResponse` DTO.
-3. **DTO (`dto`)**: Java 17 `record` classes defining validated request payloads and consistent success/error JSON responses.
-4. **Configuration (`config`)**: Registers the `ChatClient` bean configured automatically from `application.properties`.
-5. **Exception Handling (`exception`)**: `GlobalExceptionHandler` (`@RestControllerAdvice`) translates validation errors, malformed JSON, unsupported HTTP methods, missing endpoints, and Ollama connectivity issues into consistent `ErrorResponse` JSON objects.
-
----
+1. **Controller:** Exposes the REST API endpoints under `/api/ai`, receives incoming requests, validates request bodies, and returns appropriate HTTP responses.
+2. **Service:** Uses Spring AI's `ChatClient` to communicate with the Ollama language model and process task-specific prompts.
+3. **DTO:** Defines request and response structures using Java records, including validation constraints.
+4. **Configuration:** Configures the AI client and its dependencies.
+5. **Exception Handling:** Uses `@RestControllerAdvice` to handle application exceptions and return structured error responses.
 
 ## Prerequisites
 
-- **Java 17 JDK** installed and configured on your `PATH` (`java -version`)
-- **Ollama** installed locally
-- **Maven 3.9+** (optional — the included Maven Wrapper `./mvnw` / `mvnw.cmd` works without a global Maven installation)
-- **Postman** (or `curl`) for testing the REST endpoints
+Before running the application, ensure the following are installed:
 
----
+- Java Development Kit (JDK) 17.
+- Ollama.
+- Git (if cloning the repository).
+- Postman or curl for API testing.
 
-## Ollama Installation and Model Setup
+Maven does not need to be installed globally because the project includes the Maven Wrapper.
 
-1. **Install Ollama**:
-   - **macOS / Windows**: Download the installer from [https://ollama.com/download](https://ollama.com/download) and run it.
-   - **Linux**: Run:
-     ```bash
-     curl -fsSL https://ollama.com/install.sh | sh
-     ```
+Verify your Java installation:
 
-2. **Start the Ollama server** (if it is not already running as a background service):
-   ```bash
-   ollama serve
-   ```
-   By default, Ollama listens on `http://localhost:11434`.
+```bash
+java -version
+```
 
-3. **Download the default model (`qwen2.5:3b`)**:
-   ```bash
-   ollama pull qwen2.5:3b
-   ```
+## Installation and Setup
 
-4. **Verify the model is available**:
-   ```bash
-   ollama list
-   ```
+### 1. Clone the Repository
+https://github.com/AAU-CTBE-SiTE/EAD-eden-yirefu-ugr-2749-16
 
-### Changing the Model or Ollama URL
+### 2. Install Ollama
 
-Edit `src/main/resources/application.properties`:
+Download and install Ollama:
+
+[https://ollama.com/download](https://ollama.com/download)
+
+For Linux, use:
+
+```bash
+curl -fsSL https://ollama.com/install.sh | sh
+```
+
+### 3. Download the Language Model
+
+Pull the default model:
+
+```bash
+ollama pull qwen2.5:3b
+```
+
+Verify that the model is available:
+
+```bash
+ollama list
+```
+
+Ollama normally runs as a background service. If it is not running, start it with:
+
+```bash
+ollama serve
+```
+
+The default Ollama API address is:
+
+```text
+http://localhost:11434
+```
+
+### 4. Application Configuration
+
+The default configuration is defined in:
+
+`src/main/resources/application.properties`
 
 ```properties
-spring.application.name=IntelliAssist AI
+spring.application.name=IntelliAssistAI
 server.port=8080
 
 spring.ai.ollama.base-url=http://localhost:11434
@@ -109,89 +154,126 @@ logging.level.root=INFO
 logging.level.com.intelliassist.ai=INFO
 ```
 
-You can also override properties at runtime, for example:
+To use another locally available Ollama model, update the model property and ensure that the model has been downloaded.
 
-```bash
-./mvnw spring-boot:run -Dspring-boot.run.arguments="--spring.ai.ollama.chat.options.model=llama3.2:3b"
+For example:
+
+```properties
+spring.ai.ollama.chat.options.model=llama3.2:3b
 ```
 
----
+## Running the Application
 
-## How to Run the Application
+Run the following commands from the project root directory.
 
-From inside the `IntelliAssistAI` directory:
+### Windows (PowerShell / Command Prompt)
 
-### Using Maven Wrapper (Recommended)
+Start the application:
 
-- **macOS / Linux**:
-  ```bash
-  ./mvnw spring-boot:run
-  ```
-- **Windows (Command Prompt / PowerShell)**:
-  ```cmd
-  mvnw.cmd spring-boot:run
-  ```
-
-### Using a Globally Installed Maven
-
-```bash
-mvn spring-boot:run
+```powershell
+.\mvnw.cmd spring-boot:run
 ```
 
-### Building and Running the Unit Tests
+Run the tests:
+
+```powershell
+.\mvnw.cmd clean verify
+```
+
+Build the application:
+
+```powershell
+.\mvnw.cmd clean package
+```
+
+### macOS / Linux
+
+Start the application:
+
+```bash
+./mvnw spring-boot:run
+```
+
+Run the tests:
 
 ```bash
 ./mvnw clean verify
 ```
 
-Or run the packaged JAR directly after building:
+Build the application:
 
 ```bash
 ./mvnw clean package
+```
+
+### Run the Packaged JAR
+
+After successfully building the project:
+
+```bash
 java -jar target/intelliassist-ai-1.0.0.jar
 ```
 
-The API will be available at `http://localhost:8080`.
+The application will start on:
 
----
+`http://localhost:8080`
 
-## API Endpoints
+## REST API Documentation
 
-All endpoints accept `Content-Type: application/json` and return a consistent JSON structure.
+All endpoints use HTTP POST and accept JSON request bodies.
 
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `POST` | `/api/ai/chat` | Ask a software development question. |
-| `POST` | `/api/ai/explain` | Explain source code in simple language. |
-| `POST` | `/api/ai/debug` | Analyze code (and optional error message) for bugs and fixes. |
-| `POST` | `/api/ai/generate` | Generate source code from a natural-language description. |
-| `POST` | `/api/ai/review` | Review code for readability, structure, errors, and improvements. |
+Base URL:
 
-### 1. AI Developer Chat — `POST /api/ai/chat`
+```text
+http://localhost:8080/api/ai
+```
 
-**Request:**
+### Available Endpoints
+
+| HTTP Method | Endpoint | Description |
+|---|---|---|
+| POST | `/chat` | Answer software development questions. |
+| POST | `/explain` | Explain source code. |
+| POST | `/debug` | Analyze code and identify potential bugs. |
+| POST | `/generate` | Generate code from natural-language descriptions. |
+| POST | `/review` | Review code quality and suggest improvements. |
+
+All successful responses follow a consistent response structure containing the success status, task name, model name, generated response, and timestamp.
+
+### 1. AI Developer Chat
+
+**Endpoint:** `POST /api/ai/chat`
+
+Ask programming and software development questions.
+
+Request:
+
 ```json
 {
   "question": "What is the difference between a List and a Set in Java?"
 }
 ```
 
-**Response (`200 OK`):**
+Example response:
+
 ```json
 {
   "success": true,
   "task": "chat",
   "model": "qwen2.5:3b",
-  "response": "A List allows duplicate elements and preserves insertion order, while a Set stores only unique elements and generally does not guarantee insertion order unless you use LinkedHashSet or TreeSet.",
+  "response": "A List allows duplicate elements and preserves insertion order, while a Set stores only unique elements.",
   "timestamp": "2026-12-23T20:00:00Z"
 }
 ```
 
-### 2. Code Explainer — `POST /api/ai/explain`
+### 2. Code Explanation
 
-`language` is optional.
+**Endpoint:** `POST /api/ai/explain`
 
-**Request:**
+Explain source code in a selected programming language.
+
+Request:
+
 ```json
 {
   "language": "Java",
@@ -199,22 +281,16 @@ All endpoints accept `Content-Type: application/json` and return a consistent JS
 }
 ```
 
-**Response (`200 OK`):**
-```json
-{
-  "success": true,
-  "task": "explain",
-  "model": "qwen2.5:3b",
-  "response": "This recursive method computes the factorial of an integer n. If n is 1 or less, it returns 1 as the base case. Otherwise, it multiplies n by the factorial of n - 1.",
-  "timestamp": "2026-12-23T20:01:00Z"
-}
-```
+The `language` field is optional.
 
-### 3. Bug Analyzer — `POST /api/ai/debug`
+### 3. Bug Analysis
 
-`errorMessage` and `language` are optional.
+**Endpoint:** `POST /api/ai/debug`
 
-**Request:**
+Analyze source code and optionally provide an error message to help identify bugs.
+
+Request:
+
 ```json
 {
   "language": "Java",
@@ -223,22 +299,16 @@ All endpoints accept `Content-Type: application/json` and return a consistent JS
 }
 ```
 
-**Response (`200 OK`):**
-```json
-{
-  "success": true,
-  "task": "debug",
-  "model": "qwen2.5:3b",
-  "response": "The loop condition uses i <= numbers.length, which accesses index 3 on an array with valid indices 0 through 2. Change the condition to i < numbers.length.",
-  "timestamp": "2026-12-23T20:02:00Z"
-}
-```
+The `language` and `errorMessage` fields are optional.
 
-### 4. Code Generator — `POST /api/ai/generate`
+### 4. Code Generation
 
-`language` is optional.
+**Endpoint:** `POST /api/ai/generate`
 
-**Request:**
+Generate source code based on a natural-language description.
+
+Request:
+
 ```json
 {
   "language": "Java",
@@ -246,22 +316,16 @@ All endpoints accept `Content-Type: application/json` and return a consistent JS
 }
 ```
 
-**Response (`200 OK`):**
-```json
-{
-  "success": true,
-  "task": "generate",
-  "model": "qwen2.5:3b",
-  "response": "public boolean isPalindrome(String input) {\n    String cleaned = input.replaceAll(\"\\\\s+\", \"\").toLowerCase();\n    String reversed = new StringBuilder(cleaned).reverse().toString();\n    return cleaned.equals(reversed);\n}",
-  "timestamp": "2026-12-23T20:03:00Z"
-}
-```
+The `language` field is optional.
 
-### 5. Code Reviewer — `POST /api/ai/review`
+### 5. Code Review
 
-`language` is optional.
+**Endpoint:** `POST /api/ai/review`
 
-**Request:**
+Review source code and provide recommendations for improving its quality.
+
+Request:
+
 ```json
 {
   "language": "Java",
@@ -269,27 +333,24 @@ All endpoints accept `Content-Type: application/json` and return a consistent JS
 }
 ```
 
-**Response (`200 OK`):**
-```json
-{
-  "success": true,
-  "task": "review",
-  "model": "qwen2.5:3b",
-  "response": "1. Readability: Rename calc to divide for clarity.\n2. Error handling: Returning 0 on division by zero hides invalid input; consider throwing IllegalArgumentException.\n3. Style: Remove the redundant else after return.",
-  "timestamp": "2026-12-23T20:04:00Z"
-}
-```
+The `language` field is optional.
 
-### Error Response Example (`400 Bad Request`)
+## Error Handling
 
-**Request (blank question):**
-```json
-{
-  "question": ""
-}
-```
+The application provides centralized exception handling through `GlobalExceptionHandler`.
 
-**Response:**
+It handles:
+
+- Request validation failures.
+- Malformed JSON payloads.
+- Unsupported HTTP methods.
+- Missing API endpoints.
+- AI service connectivity failures.
+
+Example validation error response:
+
+**HTTP Status:** `400 Bad Request`
+
 ```json
 {
   "success": false,
@@ -303,38 +364,62 @@ All endpoints accept `Content-Type: application/json` and return a consistent JS
 }
 ```
 
----
+When Ollama is unavailable, the application handles the AI service connectivity failure and returns an appropriate service-unavailable response.
 
-## Postman Testing Instructions
+## Testing
 
-1. Ensure Ollama is running (`ollama serve`) and `qwen2.5:3b` is downloaded (`ollama pull qwen2.5:3b`).
-2. Start the Spring Boot app with `./mvnw spring-boot:run`.
-3. Open **Postman** and create a new **Collection** named `IntelliAssist AI`.
-4. Add five requests to the collection, each configured with:
-   - **Method**: `POST`
-   - **Header**: `Content-Type: application/json`
-   - **Body**: Select **raw** -> **JSON**, and paste one of the example request payloads above.
-5. Set the request URLs to:
-   - `http://localhost:8080/api/ai/chat`
-   - `http://localhost:8080/api/ai/explain`
-   - `http://localhost:8080/api/ai/debug`
-   - `http://localhost:8080/api/ai/generate`
-   - `http://localhost:8080/api/ai/review`
-6. Click **Send** and verify that each returns `200 OK` with `"success": true`.
-7. To test validation, send `{}` or `{ "question": "" }` to `/api/ai/chat` and verify you receive `400 Bad Request` with `"success": false`.
-8. To test Ollama error handling, stop Ollama temporarily and send a valid request to verify you receive `503 Service Unavailable`.
+The project uses JUnit 5 and Mockito to test application behavior and service logic.
 
-### Quick Test Using `curl`
+Run the complete test suite:
 
-```bash
-curl -X POST http://localhost:8080/api/ai/chat \
-  -H "Content-Type: application/json" \
-  -d '{"question":"What is Spring AI?"}'
+**Windows:**
+
+```powershell
+.\mvnw.cmd clean verify
 ```
 
+**macOS / Linux:**
+
+```bash
+./mvnw clean verify
+```
+
+Postman can also be used to test the REST API endpoints manually.
+
+### Postman Testing
+
+1. Ensure Ollama is running.
+2. Confirm that `qwen2.5:3b` is available.
+3. Start the Spring Boot application.
+4. Open Postman.
+5. Create a collection named `IntelliAssist AI`.
+6. Add the five POST requests listed in the API documentation.
+7. Set the `Content-Type` header to `application/json`.
+8. Select **Body → raw → JSON** and provide the relevant request payload.
+9. Send each request and verify the response.
+
+Example endpoint:
+
+```text
+POST http://localhost:8080/api/ai/chat
+```
+
+Example request:
+
+```json
+{
+  "question": "What is Spring AI?"
+}
+```
+
+You can also test validation by sending an empty request body or a blank question.
+
+To test AI service error handling, temporarily stop Ollama and send a valid request.
+
+## Project Goals
+
+IntelliAssist AI demonstrates the integration of modern Java backend technologies with locally hosted large language models. It applies REST API development, layered architecture, request validation, centralized exception handling, and automated testing to an AI-powered software development application.
+
 ---
 
-## Security Notes
-
-- Submitted and generated code is only passed as text to the local Ollama model and is never compiled or executed.
-- Keep local secrets or custom overrides out of version control (`.gitignore` excludes `target/`, IDE files, `.env*`, and local profile files).
+**Built with Java, Spring Boot, Spring AI, and Ollama.**
